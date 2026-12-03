@@ -4,3 +4,4 @@ checked_at_pacific,result,chp_file_updated,records,changed_since_last_check
 2026-12-03 11:14:43,incomplete file (139264 bytes received),,,
 2026-12-03 11:18:54,incomplete file (139264 bytes received),,,
 2026-12-03 11:20:41,incomplete file (139264 bytes received; encoding=gzip length-header=40188 transfer=None),,,
+2026-12-03 11:22:33,compressed copy cut off at 139264 bytes; uncompressed copy cut off at 139264 bytes,,,
