@@ -15,8 +15,9 @@ try:
         if r.headers.get("Content-Encoding") == "gzip":
             raw = gzip.decompress(raw)
         modified = r.headers.get("Last-Modified", "")
+        sent = f'encoding={r.headers.get("Content-Encoding")} length-header={r.headers.get("Content-Length")} transfer={r.headers.get("Transfer-Encoding")}'
     if b"</State>" not in raw:
-        result, modified = f"incomplete file ({len(raw)} bytes received)", ""
+        result, modified = f"incomplete file ({len(raw)} bytes received; {sent})", ""
     else:
         result = "ok"
         records = len(re.findall(rb"<Log\s+ID\s*=", raw))
