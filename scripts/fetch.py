@@ -16,7 +16,7 @@ try:
             raw = gzip.decompress(raw)
         modified = r.headers.get("Last-Modified", "")
     if b"</State>" not in raw:
-        result, modified = "incomplete file", ""
+        result, modified = f"incomplete file ({len(raw)} bytes received)", ""
     else:
         result = "ok"
         records = len(re.findall(rb"<Log\s+ID\s*=", raw))
