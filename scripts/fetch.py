@@ -6,20 +6,32 @@ from zoneinfo import ZoneInfo
 URL = os.environ.get("CHP_URL", "https://media.chp.ca.gov/sa_xml/sa.xml")
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 LOG, HASH = SITE / "feed-log.csv", SITE / "last-hash.txt"
-now = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d %H:%M:%S")
-modified = records = changed = ""
-try:
-    req = urllib.request.Request(URL, headers={"Accept-Encoding": "gzip", "User-Agent": "chp-feed-check"})
+
+
+def download(encoding):
+    """Return (file contents, last-modified, short description of what arrived)."""
+    req = urllib.request.Request(URL, headers={"Accept-Encoding": encoding, "User-Agent": "chp-feed-check"})
     with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read()
         if r.headers.get("Content-Encoding") == "gzip":
             raw = gzip.decompress(raw)
         modified = r.headers.get("Last-Modified", "")
-        sent = f'encoding={r.headers.get("Content-Encoding")} length-header={r.headers.get("Content-Length")} transfer={r.headers.get("Transfer-Encoding")}'
+    state = "complete" if b"</State>" in raw else "cut off"
+    return raw, modified, f"{state} at {len(raw)} bytes"
+
+
+now = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d %H:%M:%S")
+modified = records = changed = ""
+try:
+    raw, modified, compressed = download("gzip")
+    result = "ok"
     if b"</State>" not in raw:
-        result, modified = f"incomplete file ({len(raw)} bytes received; {sent})", ""
+        # Ask again without compression, and record what each request received.
+        raw, modified, plain = download("identity")
+        result = f"compressed copy {compressed}; uncompressed copy {plain}"
+    if b"</State>" not in raw:
+        modified = ""
     else:
-        result = "ok"
         records = len(re.findall(rb"<Log\s+ID\s*=", raw))
         digest = hashlib.sha256(raw).hexdigest()
         changed = "no" if HASH.exists() and HASH.read_text() == digest else "yes"
