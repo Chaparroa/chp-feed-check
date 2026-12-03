@@ -19,7 +19,7 @@ try:
         result, modified = "incomplete file", ""
     else:
         result = "ok"
-        records = raw.count(b"<Log ID=")
+        records = len(re.findall(rb"<Log\s+ID\s*=", raw))
         digest = hashlib.sha256(raw).hexdigest()
         changed = "no" if HASH.exists() and HASH.read_text() == digest else "yes"
         HASH.write_text(digest)
