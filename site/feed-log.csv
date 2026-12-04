@@ -6,3 +6,4 @@ checked_at_pacific,result,chp_file_updated,records,changed_since_last_check
 2026-12-03 11:20:41,incomplete file (139264 bytes received; encoding=gzip length-header=40188 transfer=None),,,
 2026-12-03 11:22:33,compressed copy cut off at 139264 bytes; uncompressed copy cut off at 139264 bytes,,,
 2026-12-03 13:37:46,ok,"Thu, 03 Dec 2026 21:37:34 GMT",205,yes
+2026-12-04 02:50:05,ok,"Fri, 04 Dec 2026 10:49:53 GMT",107,yes
